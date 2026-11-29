@@ -109,10 +109,20 @@ Simulations 1 to 3, the sensitivity sweep, and the gradual-ramp analysis use mas
 
 Single replicates were rerun with Python 3.12 and the versions pinned in `requirements.txt`, using the deposited code and the recorded seeds: replicates 1 and 57 of Simulation 1, replicate 1 of Simulations 2 and 3 and of the gradual-ramp analysis (control and treatment in each case), 2 runs of each analysis added in v1.1.0, and all 40 runs of one cell of the sensitivity sweep (r = 0.30, e = 1.8). Every rerun reproduced the deposited endpoints, and the deposited trajectories where these exist, to floating-point rounding (relative differences below 1e-12).
 
+## Same-generation check (release v1.1.2)
+
+```bash
+python same_generation_check/summarize.py                      # summary from the deposited results
+python same_generation_check/run_check.py pure 1 treatment     # rerun one of the 60 runs (about 1.5 minutes)
+```
+
+The check reruns the first 20 replicates of each condition of Simulations 2 and 3 with the deposited code and recorded seeds and takes the population means of `B`, `L`, `S`, and `K` from one generation at the end of Phases 2 and 3 (see "Recording convention" in `docs/DATA_DICTIONARY.md`). The reruns reproduce the deposited endpoints to floating-point rounding. `same_generation_check/README.md` gives the design and the results.
+
 ## Releases
 
 - `v1.0.0`: snapshot associated with the original submission (Zenodo, https://doi.org/10.5281/zenodo.22694519).
 - `v1.1.0`: adds the selection-strength and knowledge-limit analyses and the model-diagram script (Zenodo, https://doi.org/10.5281/zenodo.24408976).
-- `v1.1.1`: adds `code/reported_statistics.py` and `code/generate_supplementary_figures.py`, redirects two figure scripts to `figures/generated/`, corrects the printed summary of `code/equilibrium_analysis.py`, and updates the documentation. Simulation code, data, and results are unchanged.
+- `v1.1.1`: adds `code/reported_statistics.py` and `code/generate_supplementary_figures.py`, redirects two figure scripts to `figures/generated/`, corrects the printed summary of `code/equilibrium_analysis.py`, and updates the documentation. Simulation code, data, and results are unchanged (Zenodo, https://doi.org/10.5281/zenodo.24422538).
+- `v1.1.2`: documents the convention by which population means are recorded, adds `same_generation_check/`, corrects two labels in panel B of the figure drawn by `code/generate_simulation1_figures.py` (Figure 3 of the revised manuscript), and marks `K_ceiling_frac` as invalid. Simulation code, data, and results are unchanged.
 
 All versions are archived at Zenodo under https://doi.org/10.5281/zenodo.22694518.

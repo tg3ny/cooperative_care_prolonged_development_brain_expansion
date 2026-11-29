@@ -28,7 +28,7 @@ The two 400,000-row trajectory datasets are divided by condition solely to keep 
 - `replicate`: integer replicate identifier within a group, 1–100.
 - `group`: simulation condition, `control` or `treatment`.
 - `seed`: replicate-specific pseudorandom seed derived from master seed 42 (Simulations 1 to 3 and the ramp analysis). `Data_S4_Alternative_Models.csv` does not record seeds; see `docs/REPRODUCIBILITY.md`.
-- `generation`: simulated generation.
+- `generation`: index of the simulated generation, counted from 0, after which the row was recorded (see "Recording convention").
 - `phase`: sequential model phase.
 
 ## Trait variables
@@ -38,7 +38,13 @@ The two 400,000-row trajectory datasets are divided by condition solely to keep 
 - `S`, `S_mean`, `S_std`: dimensionless social-learning propensity and its within-population mean and standard deviation; it is not a measured social behavior.
 - `K`, `K_mean`, `K_std`: payoff-bearing information derived within each generation; it is not an empirical measure of knowledge.
 - `B_max`, `phase3_B_max`: imposed upper energetic constraint on the brain-size scalar in arbitrary units.
-- `K_ceiling_frac`: knowledge relative to the brain-dependent storage ceiling.
+- `K_ceiling_frac`: not a valid measure and not used in the article. The simulation computes it after reproduction by comparing, position by position, the knowledge of the generation that has just been selected with the brain sizes of the newly produced agents, which are different individuals. It was intended as the share of agents at the knowledge limit; `same_generation_check/results.csv` gives that share computed within one generation (`share_at_knowledge_limit`).
+
+## Recording convention
+
+In each generation, agents learn, are selected, and the survivors produce the next generation. `Population.step()` in the simulation scripts returns its statistics at the end of this cycle, after reproduction. In every deposited file, the recorded `B`, `L`, and `S` statistics are therefore those of the newly produced generation, and the recorded `K` statistics are those of the generation that produced it (the new generation has not yet learned). The evolutionary dynamics do not depend on this convention. Quantities that combine recorded `K` with recorded `B` or `L` mix two successive generations and are approximate: the ratio `K_mean / (0.6 * B_mean)` can exceed 1 by a small amount (up to 0.5% in the endpoints of Simulations 1 to 3), although no agent holds more knowledge than 0.6 times its brain size. The folder `same_generation_check/` reruns 20 replicates per condition and takes all means from one generation; the differences are small and no reported result changes (Supporting Information, text S1(h)).
+
+Trajectory rows are written when the generation index, counted from 0, is a multiple of 100, after that generation's cycle. The row labeled 10,000 therefore follows the first generation of Phase 2 (in treatment populations, the first generation with care), and the row labeled 100,000 follows the first generation of Phase 3. The last trajectory row of a phase (99,900 or 199,900) precedes the phase endpoint by 99 generations; the endpoints in the summary files (`phase2_*`, `phase3_*`) are recorded after the final generation of the phase (index 99,999 or 199,999).
 
 Prefixes such as `phase2_` and `phase3_` identify the model phase at which an endpoint was measured. Internal source-code names containing `epoch`, `experiment`, or `nutrition_only` are retained for backward compatibility with earlier outputs; the manuscript uses “phase,” “simulation,” and “care-independent energetic route.”
 
