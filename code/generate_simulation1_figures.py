@@ -145,7 +145,9 @@ def figure2(out, trajectory_file):
     ax.legend(loc='upper right', frameon=False)
     ax.set_title('A', **PNL)
 
-    # Panel B: percentage change from the Phase 1 baseline, treatment population only
+    # Panel B: percentage change from the start of Phase 2, treatment population only. The baseline is the first sample of
+    # Phase 2: the row labeled generation 10,000, which is recorded after the first generation with care (see
+    # docs/DATA_DICTIONARY.md, "Recording convention"). Labels corrected in release v1.1.2; the plotted values are unchanged.
     ax = axes[1]
     tr = traj[traj['group'] == 'treatment']
     piv_S = tr.pivot(index='generation', columns='replicate', values='S_mean')
@@ -164,12 +166,12 @@ def figure2(out, trajectory_file):
     ax.plot(x, mS, color=COLORS['treatment'], lw=LW, label='Social learning (S)')
     ax.plot(x, mK, color=COLORS['highlight'], lw=LW, ls='--', label='Knowledge (K)')
     ax.axhline(0, color=COLORS['neutral'], lw=0.8, alpha=0.6)
-    ax.annotate('Learning-storage\ngap', xy=(x[-120], (mS[-120] + mK[-120]) / 2 + 12),
+    ax.annotate('Divergence of\nS and K', xy=(x[-120], (mS[-120] + mK[-120]) / 2 + 12),
                 xytext=(x[-120], mK[-120] + 22), ha='center', va='bottom', fontsize=9,
                 color=COLORS['neutral'], fontweight='bold',
                 arrowprops=dict(arrowstyle='->', color=COLORS['neutral'], lw=1))
     ax.set_xlabel(r'Generation ($\times 10^3$)')
-    ax.set_ylabel('Change from Phase 1 baseline (%)')
+    ax.set_ylabel('Change from start of Phase 2 (%)')
     ax.legend(loc='upper left', frameon=False)
     ax.set_title('B', **PNL)
 

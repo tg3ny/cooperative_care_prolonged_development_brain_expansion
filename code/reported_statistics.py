@@ -12,6 +12,12 @@ independent-samples tests with equal variances; equivalence of brain size is tes
 (TOST) with bounds of +/-2% of the control mean. Net fitness and survival "at the replicate means" evaluate the
 model equations at the population means deposited for each replicate.
 
+The deposited means are recorded after reproduction: B, L, and S are means of the newly produced generation, and K
+is the mean of the generation that produced it (docs/DATA_DICTIONARY.md, "Recording convention"). The ratio
+K / 0.6B and net fitness at the replicate means therefore combine two successive generations and are approximate;
+the recorded ratio can slightly exceed 1. The folder same_generation_check/ repeats these quantities with all means
+taken from one generation (text S1(h) of the Supporting Information).
+
 Statistics already printed by other scripts are not repeated here: Tables S5 and S6 and the text that summarizes
 them come from selection_strength_check/analyze.py and knowledge_limit_check/analyze.py; replicate-level details
 of those two analyses that the text reports in addition are recomputed below.
@@ -114,7 +120,7 @@ b_t, b_c = t1.phase2_B.values, c1.phase2_B.values
 print(f"  Brain size: equivalence bounds +/-{0.02 * b_c.mean():.2f}; 90% CI of the difference {ci(b_t, b_c, 0.90)[0]:+.2f} to {ci(b_t, b_c, 0.90)[1]:+.2f}; "
       f"99% CI {ci(b_t, b_c, 0.99)[0]:+.2f} to {ci(b_t, b_c, 0.99)[1]:+.2f}  (Methods, Statistical analysis; Results)")
 
-heading("Net fitness and survival at the replicate means, end of Simulation 1 (Methods; text S1(f))")
+heading("Net fitness and survival at the recorded replicate means, end of Simulation 1 (Methods; text S1(f))")
 print(f"  Net fitness at which survival reaches the bound of 0.999: {BOUND_NF:.2f}")
 for g, care, x in (("control", 0.0, c1), ("care", 0.6, t1)):
     nf = net_fitness(x.phase2_B.values, x.phase2_L.values, x.phase2_K.values, care)
@@ -189,7 +195,8 @@ print(f"  Control change in B: {c2.delta_B.mean():+.2f} (one-sample t test again
       f"({c2.phase2_L.mean():.2f} to {c2.phase3_L.mean():.2f})")
 for trait, name in (("B", "Brain size (B)"), ("L", "Childhood duration (L)"), ("S", "Social-learning propensity (S)"), ("K", "Knowledge (K)")):
     compare(name, t2["phase3_" + trait].values, c2["phase3_" + trait].values)
-print(f"  K / 0.6B at the endpoint: control {(c2.phase3_K / (0.6 * c2.phase3_B)).mean():.4f}, treatment {(t2.phase3_K / (0.6 * t2.phase3_B)).mean():.4f}")
+print(f"  Recorded mean K / (0.6 x recorded mean B) at the endpoint: control {(c2.phase3_K / (0.6 * c2.phase3_B)).mean():.4f}, treatment {(t2.phase3_K / (0.6 * t2.phase3_B)).mean():.4f}; "
+      f"ratio of the condition means in Table 3: control {c2.phase3_K.mean() / (0.6 * c2.phase3_B.mean()):.4f}, treatment {t2.phase3_K.mean() / (0.6 * t2.phase3_B.mean()):.4f}")
 tr2 = pd.concat([pd.read_csv(path(f"experiment2_{g}_trajectories.csv.gz"), usecols=["group", "replicate", "generation", "B_mean"]) for g in ("control", "treatment")])
 m2 = tr2.groupby(["group", "generation"]).B_mean.mean().unstack(0)
 last = m2[m2.index >= 190000]
@@ -211,11 +218,15 @@ print(f"  Change in B: care-independent {c3.delta_B.mean():+.2f} +/- {sem(c3.del
 print(f"  Change in L during Phase 3: care-independent {c3.delta_L.mean():+.2f} +/- {sem(c3.delta_L):.2f}, cooperative-care {t3.delta_L.mean():+.2f} +/- {sem(t3.delta_L):.2f}; p = {stats.ttest_ind(t3.delta_L, c3.delta_L).pvalue:.2f}")
 for trait, name in (("B", "Brain size (B)"), ("L", "Childhood duration (L)"), ("S", "Social-learning propensity (S)"), ("K", "Knowledge (K)")):
     compare(name, t3["phase3_" + trait].values, c3["phase3_" + trait].values)
-print(f"  K / 0.6B at the endpoint: care-independent {(c3.phase3_K / (0.6 * c3.phase3_B)).mean():.4f}, cooperative-care {(t3.phase3_K / (0.6 * t3.phase3_B)).mean():.4f}")
+print(f"  Recorded mean K / (0.6 x recorded mean B) at the endpoint: care-independent {(c3.phase3_K / (0.6 * c3.phase3_B)).mean():.4f}, cooperative-care {(t3.phase3_K / (0.6 * t3.phase3_B)).mean():.4f}; "
+      f"ratio of the condition means in Table 4: care-independent {c3.phase3_K.mean() / (0.6 * c3.phase3_B.mean()):.4f}, cooperative-care {t3.phase3_K.mean() / (0.6 * t3.phase3_B.mean()):.4f}")
+for label, x, col in (("Simulation 1, end of Phase 2", s1, "phase2"), ("Simulation 2, end of Phase 3", s2, "phase3"), ("Simulation 3, end of Phase 3", s3, "phase3")):
+    ratio = x[col + "_K"] / (0.6 * x[col + "_B"])
+    print(f"  {label}: recorded ratio above 1 in {int((ratio > 1).sum())} of {len(x)} populations (range {ratio.min():.4f} to {ratio.max():.4f}); see text S1(h)")
 for label, x, care in (("cooperative-care (Simulations 2 and 3)", t3, 0.6), ("care-independent (Simulation 3)", c3, 0.0), ("control (Simulation 2)", c2, 0.0)):
     nf = net_fitness(x.phase3_B.values, x.phase3_L.values, x.phase3_K.values, care, Bmax=x.phase3_B_max.values)
     r, p = stats.pearsonr(x.delta_L, x.delta_B)
-    print(f"  {label:<40} populations with net fitness at the replicate means at or above {BOUND_NF:.2f}: {int((nf >= BOUND_NF).sum())} of {len(x)}; "
+    print(f"  {label:<40} populations with net fitness at the recorded replicate means at or above {BOUND_NF:.2f}: {int((nf >= BOUND_NF).sum())} of {len(x)}; "
           f"r(change in L, change in B) = {r:.2f}, p = {p:.2f}")
 
 # ----------------------------------------------------------------------------------------------------------------------
